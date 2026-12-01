@@ -67,3 +67,11 @@ A coluna "Teste automatizado" aponta onde o caso está implementado no código. 
 |---|---|
 | Desativar e reativar (sessão aberta cai, mensagem genérica, histórico e certificado preservados, último administrador protegido), excluir só sem histórico, troca da própria senha, migração de banco antigo | `tests/system/test_contas_situacao_e_senha.py` |
 | Regras da troca de senha (senha atual, política, diferente da atual, confirmação) | `tests/unit/test_usuarios.py` |
+
+## Segurança: bloqueio de login e cabeçalhos (D-02 e D-03)
+
+| Função | Onde está (automatizado) |
+|---|---|
+| Bloqueio por matrícula e por origem, resposta 429 igual para qualquer matrícula, cabeçalhos de segurança em toda resposta | `tests/system/test_seguranca.py` |
+| Bateria OWASP Top 10 antes e depois das correções | `docs/evidencias/SEG-owasp-top10.txt`, `SEG-owasp-top10-apos-correcao.txt`; `docs/relatorio-seguranca.md` |
+| Regressão após as correções | `docs/evidencias/REG-regressao-apos-correcao.txt` |

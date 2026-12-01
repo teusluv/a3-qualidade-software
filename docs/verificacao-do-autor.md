@@ -17,7 +17,7 @@ mesma clareza, o que **não** foi verificado. Ele não substitui a execução da
 
 | Verificação | Resultado |
 |---|---|
-| Testes automatizados (`pytest`) | 440 testes passam |
+| Testes automatizados (`pytest`) | 471 testes passam (pacote da equipe, commit `39f255b`) |
 | `ruff check .` e `bandit -r app` | Sem avisos |
 | Cobertura de ramos | 96% em `app/`; 100% em `app/services/avaliacao.py` |
 | Fluxo completo no navegador | 43 verificações passam (lista abaixo), mais 21 do roteiro das telas (cadastro, anexo, botões de voltar, login com erro) 34 do roteiro de gestão (editar curso e código, atividades, perguntas e respostas, links, exclusão, eventos paginados, banco de dados) 10 do roteiro de contas (criar conta, senha, perfil) e 19 do roteiro de situação das contas (desativar, reativar, trocar a própria senha), mais a migração de um banco antigo real |
@@ -69,3 +69,20 @@ da equipe continuam necessárias, e qualquer defeito real deve ir para `docs/def
 
 `docs/referencia-interface/` traz capturas de como as telas ficaram no ambiente do autor. Servem
 para comparar com o que a equipe vê; **não** são evidência de execução da equipe.
+
+## 6. Conferência do repositório da equipe (28/11/2026, commit `39f255b`)
+
+Feita sobre o zip enviado pela equipe, **sem alterar o código**:
+
+| Verificação | Resultado |
+|---|---|
+| Testes (`pytest`) | 471 aprovados: 226 de unidade, 21 de integração e 224 de sistema |
+| `ruff check .` | "All checks passed!" |
+| `bandit -r app` | "No issues identified" (3 supressões `nosec` justificadas em `banco.py`) |
+| `pip-audit -r requirements.txt` | "No known vulnerabilities found" |
+| Cobertura de ramos | 97% no pacote `app`; 100% em `services/avaliacao.py` |
+| Mudanças da equipe no código | Só `app/__init__.py`, `app/auth.py`, `app/config.py` e `tests/system/test_seguranca.py` (bloqueio de login e cabeçalhos de segurança) |
+| CI | Verde no commit `39f255b` (branch `atualização_adm`), conforme a equipe |
+
+**Não verificado nesta conferência:** a exibição do PDF do certificado no Chrome com os novos cabeçalhos
+(ver R-32), o resultado da CI no GitHub (informado pela equipe) e o uso no Windows.

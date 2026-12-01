@@ -40,7 +40,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 python seed.py                   # cria o banco com dados fictícios (pode repetir)
-pytest                           # roda os 440 testes (leva alguns segundos)
+pytest                           # roda os 471 testes (leva alguns segundos)
 flask --app app run --debug      # abre em http://127.0.0.1:5000
 ```
 
@@ -90,6 +90,9 @@ setor, perfil (colaborador ou administrador) e senha inicial. Regras:
 | D: Protocolo Antigo de Triagem | 70% | **Arquivado** (só aparece no histórico) | Quem já fez |
 
 ### Roteiro de demonstração (5 minutos)
+
+> **Atenção na demonstração:** não erre a senha mais de duas vezes seguidas na mesma matrícula. Três falhas
+> bloqueiam o login por 5 minutos (se acontecer, pare o servidor e suba de novo).
 
 1. Entre como **1001 / colab123**. O catálogo mostra A (obrigatório), B e C (suspenso).
 2. Abra o curso **C**: o botão "Iniciar curso" está desabilitado (critério CA-03).
@@ -267,6 +270,8 @@ portal/
 
 ### Princípios usados
 
+- **Login protegido:** bloqueio temporário após falhas repetidas (por matrícula e por origem) e cabeçalhos de
+  segurança em toda resposta (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
 - **Regra de negócio fora das rotas:** `services/` não conhece o Flask, então se testa direto.
 - **Application factory:** `create_app()` cria uma aplicação limpa a cada teste.
 - **Configuração em um só lugar:** nenhum "70" ou "3" espalhado pelo código.
@@ -326,14 +331,16 @@ Cada documento existe em Markdown (`.md`), em Word (`docs/word/`) e em PDF (`doc
 | `defeitos.md` | **Registro** de defeitos reais, com evidência e classificação | **Equipe** |
 | `inspecao.md` | Checklist da inspeção, tabela de achados, análise estática, limitações conhecidas | **Equipe** |
 | `banco-de-dados.md` | **Onde o banco fica**, como ver, diagrama, dicionário de tabelas e consultas de exemplo | Pronto |
-| `revisao-de-codigo.md` | 30 pontos de melhoria apontados numa revisão técnica (abertos, para a equipe avaliar) | Pronto; a equipe decide o que vira defeito |
+| `revisao-de-codigo.md` | 33 pontos de uma revisão técnica (3 já corrigidos, 30 abertos, nenhum de severidade média) | Pronto; a equipe decide o que vira defeito |
+| `relatorio-de-testes-2026-11-18.md` | Relatório da execução dos casos de teste (resultados, defeitos, pendências) | Pronto (**datado de 18/11**; a suíte atual tem 471 testes) |
+| `relatorio-seguranca.md` | Bateria OWASP Top 10: 83 verificações, correções e regressão | Pronto |
 | `avaliacao-criterios.md` | Avaliação de CA-01 a CA-17 e dos 7 atributos de qualidade (entrega final) | **Equipe** |
 | `divisao-de-tarefas.md` | Quem faz o quê e o cronograma até 25/11 e 02/12 | Pronto; ajustem os nomes |
 | `ci-cd.md` | Proposta de CI/CD para o relatório | Pronto; a equipe revisa |
 | `verificacao-do-autor.md` | O que foi (e o que **não** foi) verificado antes da entrega | Pronto |
 | `referencia-interface/` | Capturas de como as telas ficaram, para comparar | Pronto |
 | `apresentacao/A3-apresentacao.pptx` | Slides (7) para a apresentação; os slides 5, 6 e 7 têm campos em laranja para a equipe preencher | **Equipe** |
-| `evidencias/` | Pasta para prints e saídas de comandos da equipe | **Equipe** |
+| `evidencias/` | Saídas de comandos e arquivos que comprovam cada caso (CT-xx), a regressão, a CI e a segurança | Pronto; a equipe acrescenta o que faltar |
 
 **Importante:** nada nos documentos de registro foi pré-preenchido com resultado. Eles só têm
 valor se contarem o que **vocês** executaram de verdade.
@@ -373,13 +380,15 @@ Resumo do caminho (detalhes e responsáveis em `docs/divisao-de-tarefas.md`):
 | Não consigo excluir um curso | Ele tem colaboradores no histórico (RN-05) | Mude a situação para **arquivado** |
 | Anexo recusado: "Tipo de arquivo não permitido" ou "conteúdo não corresponde" | Só entram pdf, docx, pptx, txt, png, jpg e jpeg, e o conteúdo precisa ser do tipo da extensão | Use um arquivo real desses tipos, com até 20 MB |
 | Mensagem "Matrícula ou senha inválidas" para uma conta que existe | A conta pode estar **desativada** (a mensagem não revela isso) | Administração → Contas de usuário → Reativar |
+| "Muitas tentativas de acesso. Tente novamente mais tarde." (HTTP 429) | O bloqueio de login: 3 senhas erradas na mesma matrícula (ou 10 na mesma origem) travam por 5 minutos | Espere 5 minutos ou pare o servidor (Ctrl+C) e suba de novo: os contadores ficam na memória e zeram |
 | Quer recomeçar do zero | Dados bagunçados na demonstração | Apague `instance/` e rode `python seed.py` |
 
 ---
 
 ## 9. Limitações conhecidas
 
-- Sem bloqueio de tentativas de login e sem cabeçalhos de segurança (ver `docs/revisao-de-codigo.md`).
+- O bloqueio de login e os cabeçalhos de segurança existem (defeitos D-02 e D-03, corrigidos), mas o contador de
+  tentativas fica na memória do servidor: zera ao reiniciar e, atrás de proxy, contaria o IP do proxy.
 - Contas: não há troca de senha **obrigatória** no primeiro acesso nem "esqueci minha senha" por e-mail
   (o administrador redefine a senha).
 - As "atividades" apenas são marcadas como concluídas; o material de estudo pode ser anexado, mas o
@@ -389,7 +398,7 @@ Resumo do caminho (detalhes e responsáveis em `docs/divisao-de-tarefas.md`):
 - O PDF não tem QR code; a assinatura é ilustrativa.
 - O cookie `Secure` fica desligado no uso local em HTTP (ligue com `SESSION_COOKIE_SECURE=1` em HTTPS).
 - O SQLite serve ao protótipo, mas não valida 500 acessos simultâneos nem a disponibilidade de 99,5%.
-- Verificado apenas no Chromium, em Python 3.12 e Linux; Windows, Firefox, Edge e Python 3.11
+- Testes aprovados em Python 3.12 (CI) e 3.13 (local) e verificação visual no Chromium, em Linux; Windows, Firefox, Edge e Python 3.11
   ficam para a equipe confirmar.
 
 ---
